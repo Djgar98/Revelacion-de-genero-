@@ -11,10 +11,8 @@
     :root {
       --blue-main: #2563eb;
       --blue-soft: #eff6ff;
-      --blue-border: #93c5fd;
       --pink-main: #db2777;
       --pink-soft: #fdf2f8;
-      --pink-border: #f9a8d4;
       --ink: #1e293b;
       --muted: #64748b;
       --card-bg: rgba(255, 255, 255, 0.94);
@@ -43,7 +41,7 @@
 
     .wrapper {
       width: 100%;
-      max-width: 450px;
+      max-width: 460px;
     }
 
     .card {
@@ -190,23 +188,29 @@
       box-shadow: 0 0 0 4px rgba(147, 51, 234, 0.1);
     }
 
-    .upload-box {
+    .picker-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .picker-box {
       position: relative;
       border: 2px dashed #cbd5e1;
-      border-radius: 18px;
-      padding: 18px 14px;
+      border-radius: 16px;
+      padding: 14px 10px;
       text-align: center;
       background: #f8fafc;
       transition: all 0.2s ease;
       cursor: pointer;
     }
 
-    .upload-box:hover {
+    .picker-box:hover {
       border-color: #a855f7;
       background: #faf5ff;
     }
 
-    .upload-box input[type="file"] {
+    .picker-box input[type="file"] {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -215,60 +219,94 @@
       cursor: pointer;
     }
 
-    .upload-icon {
-      font-size: 1.8rem;
+    .picker-icon {
+      font-size: 1.5rem;
       display: block;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
-    .upload-text {
-      font-size: 0.92rem;
-      font-weight: 600;
+    .picker-title {
+      font-size: 0.85rem;
+      font-weight: 700;
       color: #334155;
       display: block;
     }
 
-    .upload-hint {
-      font-size: 0.76rem;
+    .picker-sub {
+      font-size: 0.72rem;
       color: var(--muted);
       display: block;
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
-    .preview-wrap {
+    .preview-list {
       display: none;
       margin-top: 12px;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: #0f172a;
-      position: relative;
-    }
-
-    .preview-wrap.visible {
-      display: block;
-    }
-
-    .preview-wrap img {
-      display: block;
-      width: 100%;
-      max-height: 240px;
-      object-fit: cover;
-    }
-
-    .preview-meta {
-      padding: 8px 12px;
-      font-size: 0.78rem;
-      color: #e2e8f0;
-      background: rgba(15, 23, 42, 0.88);
-      display: flex;
-      justify-content: space-between;
       gap: 8px;
+      flex-direction: column;
+    }
+
+    .preview-list.visible {
+      display: flex;
+    }
+
+    .preview-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+
+    .preview-item img {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #0f172a;
+    }
+
+    .preview-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .preview-name {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .preview-size {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .clear-btn {
+      margin-top: 8px;
+      background: none;
+      border: none;
+      color: #64748b;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+      display: none;
+    }
+
+    .clear-btn.visible {
+      display: inline-block;
     }
 
     .submit-btn {
       width: 100%;
-      margin-top: 8px;
+      margin-top: 10px;
       padding: 15px 18px;
       border: none;
       border-radius: 16px;
@@ -286,10 +324,6 @@
     .submit-btn:hover:not(:disabled) {
       transform: translateY(-1px);
       box-shadow: 0 14px 28px rgba(147, 51, 234, 0.32);
-    }
-
-    .submit-btn:active:not(:disabled) {
-      transform: translateY(1px);
     }
 
     .submit-btn:disabled {
@@ -325,7 +359,7 @@
       <div class="header">
         <div class="badge">✨ Revelación de Sexo ✨</div>
         <h1>¿Niño o Niña?</h1>
-        <p class="subtitle">Elige tu apuesta, tómate una foto y guárdala en el recuerdo del evento.</p>
+        <p class="subtitle">Elige tu apuesta, toma una foto o sube varias de tu galería en calidad original.</p>
       </div>
 
       <span class="section-label">1. ¿De qué equipo eres?</span>
@@ -348,24 +382,28 @@
       </div>
 
       <div class="field">
-        <span class="section-label">3. Tu foto (calidad original)</span>
-        <div class="upload-box" id="uploadBox">
-          <input type="file" id="photoInput" accept="image/*" capture="environment" />
-          <span class="upload-icon">📸</span>
-          <span class="upload-text" id="uploadLabel">Toca aquí para abrir la cámara o elegir foto</span>
-          <span class="upload-hint">Se enviará sin compresión tal como sale de tu cámara</span>
-        </div>
+        <span class="section-label">3. Toma foto o selecciona varias (calidad original)</span>
+        <div class="picker-grid">
+          <div class="picker-box">
+            <input type="file" id="cameraInput" accept="image/*" capture="environment" />
+            <span class="picker-icon">📸</span>
+            <span class="picker-title">Tomar foto</span>
+            <span class="picker-sub">Abre la cámara</span>
+          </div>
 
-        <div class="preview-wrap" id="previewWrap">
-          <img id="previewImg" alt="Vista previa de tu foto" />
-          <div class="preview-meta">
-            <span id="previewName">foto.jpg</span>
-            <span id="previewSize">0 MB</span>
+          <div class="picker-box">
+            <input type="file" id="galleryInput" accept="image/*" multiple />
+            <span class="picker-icon">🖼️</span>
+            <span class="picker-title">Galería (varias)</span>
+            <span class="picker-sub">Elige 1 o más fotos</span>
           </div>
         </div>
+
+        <button type="button" class="clear-btn" id="clearBtn">Limpiar selección</button>
+        <div class="preview-list" id="previewList"></div>
       </div>
 
-      <button type="button" class="submit-btn" id="uploadBtn">Subir foto al recuerdo</button>
+      <button type="button" class="submit-btn" id="uploadBtn">Subir fotos al recuerdo</button>
 
       <div id="status" class="status-info"></div>
       <div class="footer-note">La sorpresa se mantiene guardada hasta el gran momento 🎉</div>
@@ -375,7 +413,8 @@
   <script>
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwTOKTA2GCB5xSFfH4AkvIf8gPW3tD_vGcRNvPSxG_oM-5rC-1Z90jvjTSQ2JKac8nLsg/exec";
     let selectedTeam = "";
-    let currentPreviewUrl = "";
+    let selectedFiles = [];
+    let previewUrls = [];
 
     document.querySelectorAll(".team-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -388,46 +427,92 @@
       });
     });
 
-    const photoInput = document.getElementById("photoInput");
-    const previewWrap = document.getElementById("previewWrap");
-    const previewImg = document.getElementById("previewImg");
-    const previewName = document.getElementById("previewName");
-    const previewSize = document.getElementById("previewSize");
-    const uploadLabel = document.getElementById("uploadLabel");
+    const cameraInput = document.getElementById("cameraInput");
+    const galleryInput = document.getElementById("galleryInput");
+    const previewList = document.getElementById("previewList");
+    const clearBtn = document.getElementById("clearBtn");
 
-    function clearPreview() {
-      if (currentPreviewUrl) {
-        URL.revokeObjectURL(currentPreviewUrl);
-        currentPreviewUrl = "";
-      }
-      previewWrap.classList.remove("visible");
-      previewImg.removeAttribute("src");
-      uploadLabel.textContent = "Toca aquí para abrir la cámara o elegir foto";
+    function clearSelection() {
+      previewUrls.forEach((url) => URL.revokeObjectURL(url));
+      previewUrls = [];
+      selectedFiles = [];
+      cameraInput.value = "";
+      galleryInput.value = "";
+      previewList.innerHTML = "";
+      previewList.classList.remove("visible");
+      clearBtn.classList.remove("visible");
     }
 
-    photoInput.addEventListener("change", () => {
-      const file = photoInput.files[0];
-      if (!file) {
-        clearPreview();
+    function renderPreviews(files) {
+      previewUrls.forEach((url) => URL.revokeObjectURL(url));
+      previewUrls = [];
+      previewList.innerHTML = "";
+
+      if (!files.length) {
+        previewList.classList.remove("visible");
+        clearBtn.classList.remove("visible");
         return;
       }
 
-      if (currentPreviewUrl) {
-        URL.revokeObjectURL(currentPreviewUrl);
-      }
-      currentPreviewUrl = URL.createObjectURL(file);
-      previewImg.src = currentPreviewUrl;
-      previewName.textContent = file.name || "foto_revelacion";
-      previewSize.textContent = `${(file.size / (1024 * 1024)).toFixed(2)} MB`;
-      previewWrap.classList.add("visible");
-      uploadLabel.textContent = "Cambiar foto seleccionada";
+      files.forEach((file, idx) => {
+        const url = URL.createObjectURL(file);
+        previewUrls.push(url);
+
+        const item = document.createElement("div");
+        item.className = "preview-item";
+
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = file.name || `Foto ${idx + 1}`;
+
+        const info = document.createElement("div");
+        info.className = "preview-info";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "preview-name";
+        nameEl.textContent = file.name || `foto_${idx + 1}.jpg`;
+
+        const sizeEl = document.createElement("div");
+        sizeEl.className = "preview-size";
+        sizeEl.textContent = `${(file.size / (1024 * 1024)).toFixed(2)} MB · Original`;
+
+        info.appendChild(nameEl);
+        info.appendChild(sizeEl);
+        item.appendChild(img);
+        item.appendChild(info);
+        previewList.appendChild(item);
+      });
+
+      previewList.classList.add("visible");
+      clearBtn.classList.add("visible");
+    }
+
+    cameraInput.addEventListener("change", () => {
+      const files = Array.from(cameraInput.files || []);
+      if (!files.length) return;
+      galleryInput.value = "";
+      selectedFiles = files;
+      renderPreviews(selectedFiles);
+    });
+
+    galleryInput.addEventListener("change", () => {
+      const files = Array.from(galleryInput.files || []);
+      if (!files.length) return;
+      cameraInput.value = "";
+      selectedFiles = files;
+      renderPreviews(selectedFiles);
+    });
+
+    clearBtn.addEventListener("click", () => {
+      clearSelection();
+      document.getElementById("status").textContent = "";
     });
 
     function readFileAsDataURL(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error("No se pudo leer la imagen."));
+        reader.onerror = () => reject(new Error("No se pudo leer una de las imágenes."));
         reader.readAsDataURL(file);
       });
     }
@@ -437,10 +522,9 @@
       const statusEl = document.getElementById("status");
       const btn = document.getElementById("uploadBtn");
 
-      const file = photoInput.files[0];
-      if (!file) {
+      if (!selectedFiles.length) {
         statusEl.className = "status-err";
-        statusEl.textContent = "Primero toma o selecciona una foto.";
+        statusEl.textContent = "Primero toma una foto o selecciona al menos una de tu galería.";
         return;
       }
 
@@ -451,33 +535,41 @@
       }
 
       btn.disabled = true;
-      statusEl.className = "status-info";
-      statusEl.textContent = "Subiendo tu foto en calidad original...";
+      const total = selectedFiles.length;
 
       try {
-        const dataUrl = await readFileAsDataURL(file);
-        const payload = {
-          fileName: file.name,
-          mimeType: file.type || "image/jpeg",
-          base64: dataUrl,
-          team: selectedTeam,
-          guestName
-        };
+        for (let i = 0; i < total; i++) {
+          const file = selectedFiles[i];
+          statusEl.className = "status-info";
+          statusEl.textContent = total === 1
+            ? "Subiendo tu foto en calidad original..."
+            : `Subiendo foto ${i + 1} de ${total} en calidad original...`;
 
-        await fetch(APPS_SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
+          const dataUrl = await readFileAsDataURL(file);
+          const payload = {
+            fileName: file.name,
+            mimeType: file.type || "image/jpeg",
+            base64: dataUrl,
+            team: selectedTeam,
+            guestName
+          };
+
+          await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+        }
 
         statusEl.className = "status-ok";
-        statusEl.textContent = "¡Listo! Tu foto ya quedó guardada para la revelación 🎉";
-        photoInput.value = "";
-        clearPreview();
+        statusEl.textContent = total === 1
+          ? "¡Listo! Tu foto ya quedó guardada para la revelación 🎉"
+          : `¡Listo! Se enviaron tus ${total} fotos para la revelación 🎉`;
+        clearSelection();
       } catch (err) {
         statusEl.className = "status-err";
-        statusEl.textContent = "No se pudo subir: " + err.message;
+        statusEl.textContent = "No se pudo completar el envío: " + err.message;
       } finally {
         btn.disabled = false;
       }
