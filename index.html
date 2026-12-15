@@ -122,7 +122,6 @@
       line-height: 1.45;
     }
 
-    /* Boleto VIP estilo ticket */
     .ticket {
       position: relative;
       padding: 14px 16px;
@@ -463,7 +462,6 @@
         <p class="subtitle">Sella tu pronóstico y sube tus fotos en calidad original para el recuerdo.</p>
       </div>
 
-      <!-- Boleto interactivo en vivo -->
       <div class="ticket" id="betTicket">
         <div class="ticket-top">
           <span class="ticket-kicker">🎟️ Boleto de Quiniela</span>
@@ -612,7 +610,6 @@
     guestNameInput.addEventListener("input", updateTicket);
     babyWishInput.addEventListener("input", updateTicket);
 
-    // Mini ruleta del destino
     document.getElementById("oracleBtn").addEventListener("click", () => {
       const options = ["Equipo Azul", "Equipo Rosa"];
       let ticks = 0;
@@ -627,7 +624,6 @@
       }, 95);
     });
 
-    // Confeti al completar subida
     function launchConfetti() {
       const canvas = document.getElementById("confettiCanvas");
       const ctx = canvas.getContext("2d");
@@ -786,7 +782,6 @@
       const total = selectedFiles.length;
       const safeGuest = slugifyName(rawName) || "invitado";
 
-      // Combina nombre, parecido y consejo para que quede guardado en la descripción de Drive
       const fullGuestNote = [
         rawName || "Invitado",
         selectedLook ? `Parecido: ${selectedLook}` : null,
@@ -815,7 +810,9 @@
             mimeType: file.type || "image/jpeg",
             base64: dataUrl,
             team: selectedTeam || "Sin apuesta",
-            guestName: fullGuestNote
+            guestName: fullGuestNote,
+            recordQuiniela: i === 0,
+            photoCount: total
           };
 
           await fetch(APPS_SCRIPT_URL, {
@@ -830,8 +827,8 @@
         const who = rawName || "¡Crack";
         statusEl.className = "status-ok";
         statusEl.textContent = total === 1
-          ? `¡Quiniela sellada, ${who}! Tu foto ya está en el álbum 🎉`
-          : `¡Quiniela sellada, ${who}! Tus ${total} fotos ya están en el álbum 🎉`;
+          ? `¡Quiniela sellada, ${who}! Tu foto y pronóstico ya están guardados 🎉`
+          : `¡Quiniela sellada, ${who}! Tus ${total} fotos y pronóstico ya están guardados 🎉`;
         clearSelection();
       } catch (err) {
         statusEl.className = "status-err";
